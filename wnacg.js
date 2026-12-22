@@ -19,8 +19,8 @@
 //              但图片 CDN 拒绝 curl 默认 UA, 必须带浏览器 UA (見 onImageLoad)。
 //   评论:      /comment-index[-page-{n}]-aid-{aid}.html;
 //              发评 POST /?ctl=comment&act=post&aid={aid} (aid/pid/content)
-//   登录:      POST /users-check_login.html, 现在有滑块验證, 源内账密登录会被
-//              站点要求先完成滑块; 收藏接口沿用站点原路径, 未登录報 Login expired。
+//   登录:      POST /users-check_login.html, 现在有滑块验证, 源内账密登录会被
+//              站点要求先完成滑块; 收藏接口沿用站点原路径, 未登录报 Login expired。
 
 class Wnacg extends ComicSource {
     name = "绅士漫画"
@@ -278,8 +278,8 @@ class Wnacg extends ComicSource {
     }
 
     // ---------- 账號 ----------
-    // 站点登录现在有滑块验證, 账密直登会被要求先完成滑块; 这里如实把站点
-    // 原文抛出来, 不做任何验證绕过。登录成功后收藏接口靠 cookie 工作。
+    // 站点登录现在有滑块验证, 账密直登会被要求先完成滑块; 这里如实把站点
+    // 原文抛出来, 不做任何验证绕过。登录成功后收藏接口靠 cookie 工作。
     account = {
         login: async (account, pwd) => {
             let username = String(account || "").trim()
@@ -296,7 +296,7 @@ class Wnacg extends ComicSource {
                 return username
             }
             if (/滑塊|滑块|驗證|验证/.test(msg)) {
-                throw "站点登录需要滑块验證, 源内无法完成; 请先在浏览器登录站点, 或稍后再試"
+                throw "站点登录需要滑块验证, 源内无法完成; 请先在浏览器登录站点, 或稍后再试"
             }
             throw msg || "登录失败"
         },
@@ -427,7 +427,7 @@ class Wnacg extends ComicSource {
                         }
                     } catch (e) {}
                 }
-                if (parts.length === 0) throw "首页加载失败, 请檢查網絡后重試"
+                if (parts.length === 0) throw "首页加载失败, 请檢查網絡后重试"
                 return parts
             },
         },
