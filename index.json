@@ -33,8 +33,8 @@
     "name": "紳士漫畫",
     "fileName": "wnacg.js",
     "key": "wnacg",
-    "version": "1.0.6",
-    "description": "紳士漫畫漫畫源, 不能使用時請嘗試更換URL"
+    "version": "1.1.0",
+    "description": "紳士漫畫漫畫源, 內置發布頁(wnacglink.com)全部線路自動切換"
   },
   {
     "name": "ehentai",
