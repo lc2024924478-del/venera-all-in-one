@@ -30,11 +30,11 @@
     "version": "1.1.0"
   },
   {
-    "name": "紳士漫畫",
+    "name": "绅士漫画",
     "fileName": "wnacg.js",
     "key": "wnacg",
-    "version": "1.1.0",
-    "description": "紳士漫畫漫畫源, 內置發布頁(wnacglink.com)全部線路自動切換"
+    "version": "1.1.1",
+    "description": "绅士漫画漫画源, 内置发布页(wnacglink.com)全部线路自动切换"
   },
   {
     "name": "ehentai",

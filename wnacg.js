@@ -1,42 +1,42 @@
 /** @type {import('./_venera_.js')} */
 
-// 紳士漫畫 (WNACG)
-// 發布頁: https://wnacglink.com/ (備用 wnacglink.net), 2026-12-22 實測線路:
+// 绅士漫画 (WNACG)
+// 发布页: https://wnacglink.com/ (备用 wnacglink.net), 2026-12-22 实測线路:
 //   www.wnacg.site / www.wnacg.buzz / www.cloudwn.shop / www.wnmanga.shop
 //   www.wnbooks.shop / www.wndoujin.shop / www.wnacghub.shop / www.wnadult.shop
-//   另主域名 www.wnacg.com / www.wnacg.ru 同樣可用, 一併内置兜底。
-// 站點路徑 (均已實測):
-//   最新/分類: /albums.html, /albums-index-cate-{id}.html,
-//              翻頁 /albums-index-page-{n}[-cate-{id}].html, 每頁 20 條
-//   標籤:      /albums-index-tag-{tag}.html, 翻頁 /albums-index-page-{n}-tag-{tag}.html
+//   另主域名 www.wnacg.com / www.wnacg.ru 同样可用, 一并内置兜底。
+// 站点路径 (均已实測):
+//   最新/分类: /albums.html, /albums-index-cate-{id}.html,
+//              翻页 /albums-index-page-{n}[-cate-{id}].html, 每页 20 条
+//   标签:      /albums-index-tag-{tag}.html, 翻页 /albums-index-page-{n}-tag-{tag}.html
 //   排行:      /albums-favorite_ranking-type-{day|week|month|year}.html,
-//              翻頁 /albums-favorite_ranking-page-{n}-type-{type}.html
+//              翻页 /albums-favorite_ranking-page-{n}-type-{type}.html
 //   搜索:      /search/?q=&m=&syn=yes&f=_all&s={create_time_DESC|heat_day_DESC|
-//              heat_week_DESC|heat_month_DESC|heat_year_DESC}&p={n}, 每頁 24 條
-//   詳情:      /photos-index-aid-{aid}.html (合集有 #sr_pub + a[data-chid] 章節)
-//   圖片:      /photos-item-aid-{aid}.html 的 page_url 數組 (帶 verify 簽名),
-//              備用 /photos-gallery-aid-{aid}.html 的 imglist; 明文 WebP/JPEG,
-//              但圖片 CDN 拒絕 curl 默認 UA, 必須帶瀏覽器 UA (見 onImageLoad)。
-//   評論:      /comment-index[-page-{n}]-aid-{aid}.html;
-//              發評 POST /?ctl=comment&act=post&aid={aid} (aid/pid/content)
-//   登錄:      POST /users-check_login.html, 現在有滑塊驗證, 源内賬密登錄會被
-//              站點要求先完成滑塊; 收藏接口沿用站點原路徑, 未登錄報 Login expired。
+//              heat_week_DESC|heat_month_DESC|heat_year_DESC}&p={n}, 每页 24 条
+//   详情:      /photos-index-aid-{aid}.html (合集有 #sr_pub + a[data-chid] 章节)
+//   图片:      /photos-item-aid-{aid}.html 的 page_url 数组 (带 verify 签名),
+//              备用 /photos-gallery-aid-{aid}.html 的 imglist; 明文 WebP/JPEG,
+//              但图片 CDN 拒绝 curl 默认 UA, 必须带浏览器 UA (見 onImageLoad)。
+//   评论:      /comment-index[-page-{n}]-aid-{aid}.html;
+//              发评 POST /?ctl=comment&act=post&aid={aid} (aid/pid/content)
+//   登录:      POST /users-check_login.html, 现在有滑块验證, 源内账密登录会被
+//              站点要求先完成滑块; 收藏接口沿用站点原路径, 未登录報 Login expired。
 
 class Wnacg extends ComicSource {
-    name = "紳士漫畫"
+    name = "绅士漫画"
 
     key = "wnacg"
 
-    version = "1.1.0"
+    version = "1.1.1"
 
     minAppVersion = "1.4.0"
 
     url = "https://raw.githubusercontent.com/lc2024924478-del/venera-all-in-one/main/wnacg.js"
 
-    // 必須用桌面 UA: 移動 UA 會拿到移動版頁面 (結構完全不同, 無 gallary_item)
+    // 必须用桌面 UA: 移動 UA 会拿到移動版页面 (结構完全不同, 无 gallary_item)
     static UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
-    // 發布頁 wnacglink.com 2026-12-22 列出的全部線路 + 主域名, 均已實測可打開列表頁
+    // 发布页 wnacglink.com 2026-12-22 列出的全部线路 + 主域名, 均已实測可打开列表页
     static MIRRORS = [
         "https://www.wnacg.site",
         "https://www.wnacg.buzz",
@@ -55,25 +55,25 @@ class Wnacg extends ComicSource {
         "https://wnacglink.net/",
     ]
 
-    // [路徑, 標籤]; 韓漫 cate-19 已 404 下線, 不再收錄; AI圖集 cate-37 為新增
+    // [路径, 标签]; 韩漫 cate-19 已 404 下线, 不再收录; AI图集 cate-37 为新增
     static CATEGORIES = [
         ["/albums.html", "最新更新"],
-        ["/albums-index-cate-5.html", "同人誌"],
-        ["/albums-index-cate-1.html", "同人誌·漢化"],
-        ["/albums-index-cate-12.html", "同人誌·日語"],
-        ["/albums-index-cate-16.html", "同人誌·English"],
-        ["/albums-index-cate-2.html", "CG畫集"],
-        ["/albums-index-cate-37.html", "AI圖集"],
-        ["/albums-index-cate-22.html", "3D漫畫"],
+        ["/albums-index-cate-5.html", "同人志"],
+        ["/albums-index-cate-1.html", "同人志·汉化"],
+        ["/albums-index-cate-12.html", "同人志·日语"],
+        ["/albums-index-cate-16.html", "同人志·English"],
+        ["/albums-index-cate-2.html", "CG画集"],
+        ["/albums-index-cate-37.html", "AI图集"],
+        ["/albums-index-cate-22.html", "3D漫画"],
         ["/albums-index-cate-3.html", "Cosplay"],
-        ["/albums-index-cate-6.html", "單行本"],
-        ["/albums-index-cate-9.html", "單行本·漢化"],
-        ["/albums-index-cate-13.html", "單行本·日語"],
-        ["/albums-index-cate-17.html", "單行本·English"],
-        ["/albums-index-cate-7.html", "雜誌&短篇"],
-        ["/albums-index-cate-10.html", "雜誌·漢化"],
-        ["/albums-index-cate-14.html", "雜誌·日語"],
-        ["/albums-index-cate-18.html", "雜誌·English"],
+        ["/albums-index-cate-6.html", "单行本"],
+        ["/albums-index-cate-9.html", "单行本·汉化"],
+        ["/albums-index-cate-13.html", "单行本·日语"],
+        ["/albums-index-cate-17.html", "单行本·English"],
+        ["/albums-index-cate-7.html", "杂志&短篇"],
+        ["/albums-index-cate-10.html", "杂志·汉化"],
+        ["/albums-index-cate-14.html", "杂志·日语"],
+        ["/albums-index-cate-18.html", "杂志·English"],
     ]
 
     normalizeUrl(value) {
@@ -99,7 +99,7 @@ class Wnacg extends ComicSource {
         return (u && String(u).trim() !== "") ? String(u).trim() : Wnacg.UA
     }
 
-    // 實際使用的域名: 優先上次自動切換命中的鏡像
+    // 实際使用的域名: 優先上次自動切換命中的鏡像
     get baseUrl() {
         let configured = this.configuredDomain()
         let override = this.normalizeUrl(this.loadData("api_domain"))
@@ -121,8 +121,8 @@ class Wnacg extends ComicSource {
         return headers
     }
 
-    // 帶鏡像自動切換的請求: 當前域名打不開/返回的不是本站頁面時依次換下一個,
-    // 命中的域名存 loadData 複用。marker 為響應體必須包含的特徵串 (可選)。
+    // 带鏡像自動切換的请求: 当前域名打不开/返回的不是本站页面时依次換下一个,
+    // 命中的域名存 loadData 複用。marker 为响应体必须包含的特征串 (可选)。
     async request(method, path, payload, marker) {
         let bases = []
         let push = (v) => {
@@ -148,7 +148,7 @@ class Wnacg extends ComicSource {
             let ok = res && res.status === 200 && body.length > 0 &&
                 (!marker || body.indexOf(marker) >= 0)
             if (!ok) {
-                lastErr = `請求失敗 ${res ? res.status : "?"} ${path}`
+                lastErr = `请求失败 ${res ? res.status : "?"} ${path}`
                 continue
             }
             let configured = this.configuredDomain()
@@ -161,7 +161,7 @@ class Wnacg extends ComicSource {
             }
             return { body: body, base: base }
         }
-        throw lastErr || "所有域名都打不開, 請在源設置里從發布頁切換域名"
+        throw lastErr || "所有域名都打不开, 请在源设置里从发布页切換域名"
     }
 
     async getHtml(path, marker) {
@@ -205,7 +205,7 @@ class Wnacg extends ComicSource {
         return this.decodeEntities(text).replace(/[ \t]+/g, " ").trim()
     }
 
-    // 站點圖片地址形態很多: //host/..., ////host/..., http://host/..., 相對路徑
+    // 站点图片地址形態很多: //host/..., ////host/..., http://host/..., 相对路径
     absUrl(url, base) {
         let u = this.decodeEntities(String(url || "").trim())
         if (!u) return ""
@@ -216,7 +216,7 @@ class Wnacg extends ComicSource {
         return (base || this.baseUrl) + "/" + u
     }
 
-    // 列表頁條目: <li class="li gallary_item"> ... </li>
+    // 列表页条目: <li class="li gallary_item"> ... </li>
     parseList(html) {
         let comics = []
         let seen = {}
@@ -277,14 +277,14 @@ class Wnacg extends ComicSource {
         }
     }
 
-    // ---------- 賬號 ----------
-    // 站點登錄現在有滑塊驗證, 賬密直登會被要求先完成滑塊; 這裡如實把站點
-    // 原文拋出來, 不做任何驗證繞過。登錄成功後收藏接口靠 cookie 工作。
+    // ---------- 账號 ----------
+    // 站点登录现在有滑块验證, 账密直登会被要求先完成滑块; 这里如实把站点
+    // 原文抛出来, 不做任何验證绕过。登录成功后收藏接口靠 cookie 工作。
     account = {
         login: async (account, pwd) => {
             let username = String(account || "").trim()
             let password = String(pwd || "")
-            if (!username || !password) throw "請輸入賬號和密碼"
+            if (!username || !password) throw "请輸入账號和密碼"
             let r = await this.request("POST", "/users-check_login.html",
                 `normal=1&login_name=${encodeURIComponent(username)}` +
                 `&login_pass=${encodeURIComponent(password)}&remember_pass=1`)
@@ -296,9 +296,9 @@ class Wnacg extends ComicSource {
                 return username
             }
             if (/滑塊|滑块|驗證|验证/.test(msg)) {
-                throw "站點登錄需要滑塊驗證, 源內無法完成; 請先在瀏覽器登錄站點, 或稍後再試"
+                throw "站点登录需要滑块验證, 源内无法完成; 请先在浏览器登录站点, 或稍后再試"
             }
-            throw msg || "登錄失敗"
+            throw msg || "登录失败"
         },
         logout: () => {
             this.deleteData("logged_in_user")
@@ -316,7 +316,7 @@ class Wnacg extends ComicSource {
         }
     }
 
-    // ---------- 收藏 (需登錄, 接口沿用站點原路徑) ----------
+    // ---------- 收藏 (需登录, 接口沿用站点原路径) ----------
     favorites = {
         multiFolder: true,
         isOldToNewSort: true,
@@ -335,7 +335,7 @@ class Wnacg extends ComicSource {
             let data = null
             try { data = JSON.parse(r.body) } catch (e) {}
             if (data && data.ret === false) {
-                throw this.stripTags(data.html || "") || "收藏操作失敗"
+                throw this.stripTags(data.html || "") || "收藏操作失败"
             }
             return "ok"
         },
@@ -350,7 +350,7 @@ class Wnacg extends ComicSource {
                 if (m[1] === "") continue
                 folders[m[1]] = this.stripTags(m[2])
             }
-            if (Object.keys(folders).length === 0) folders["0"] = "默認收藏夾"
+            if (Object.keys(folders).length === 0) folders["0"] = "默认收藏夹"
             return { folders: folders, favorited: [] }
         },
         addFolder: async (name) => {
@@ -392,19 +392,19 @@ class Wnacg extends ComicSource {
         },
     }
 
-    // ---------- 發現 / 分類 / 排行 / 搜索 ----------
+    // ---------- 发现 / 分类 / 排行 / 搜索 ----------
     explore = [
         {
-            title: "紳士漫畫",
+            title: "绅士漫画",
             type: "multiPartPage",
             load: async (page) => {
                 if (page !== null && page !== undefined && page !== 1) return []
                 let jobs = [
                     { title: "最新更新", path: "/albums.html" },
-                    { title: "本週收藏排行", ranking: "week" },
-                    { title: "同人誌·漢化", path: "/albums-index-cate-1.html" },
-                    { title: "單行本·漢化", path: "/albums-index-cate-9.html" },
-                    { title: "雜誌·漢化", path: "/albums-index-cate-10.html" },
+                    { title: "本周收藏排行", ranking: "week" },
+                    { title: "同人志·汉化", path: "/albums-index-cate-1.html" },
+                    { title: "单行本·汉化", path: "/albums-index-cate-9.html" },
+                    { title: "杂志·汉化", path: "/albums-index-cate-10.html" },
                 ]
                 let parts = []
                 for (let job of jobs) {
@@ -427,17 +427,17 @@ class Wnacg extends ComicSource {
                         }
                     } catch (e) {}
                 }
-                if (parts.length === 0) throw "首頁加載失敗, 請檢查網絡後重試"
+                if (parts.length === 0) throw "首页加载失败, 请檢查網絡后重試"
                 return parts
             },
         },
     ]
 
     category = {
-        title: "紳士漫畫",
+        title: "绅士漫画",
         parts: [
             {
-                name: "分類",
+                name: "分类",
                 type: "fixed",
                 categories: Wnacg.CATEGORIES.map(([path, label]) => ({
                     label: label,
@@ -482,7 +482,7 @@ class Wnacg extends ComicSource {
         ranking: {
             options: [
                 "day-今日",
-                "week-本週",
+                "week-本周",
                 "month-本月",
                 "year-今年",
             ],
@@ -518,16 +518,16 @@ class Wnacg extends ComicSource {
                 label: "排序",
                 options: [
                     "create_time_DESC-最新",
-                    "heat_day_DESC-今日熱門",
-                    "heat_week_DESC-本週熱門",
-                    "heat_month_DESC-本月熱門",
-                    "heat_year_DESC-今年熱門",
+                    "heat_day_DESC-今日热门",
+                    "heat_week_DESC-本周热门",
+                    "heat_month_DESC-本月热门",
+                    "heat_year_DESC-今年热门",
                 ],
             },
         ],
     }
 
-    // ---------- 詳情 / 章節 / 圖片 / 評論 ----------
+    // ---------- 详情 / 章节 / 图片 / 评论 ----------
     comic = {
         loadInfo: async (id) => {
             let comicId = this.comicIdOf(id)
@@ -542,7 +542,7 @@ class Wnacg extends ComicSource {
                 title = this.stripTags(titleMatch[1])
                     .replace(/\s*-\s*紳士漫畫.*$/, "").trim()
             }
-            if (!title) throw "漫畫不存在或已被下架"
+            if (!title) throw "漫画不存在或已被下架"
 
             let cover = ""
             let coverMatch = html.match(/uwthumb">\s*<img[^>]*src="([^"]+)"/)
@@ -568,9 +568,17 @@ class Wnacg extends ComicSource {
 
             let tags = {}
             let category = labelValue("分類")
-            if (category) tags["分類"] = category.split(/[/／]/).map(s => s.trim()).filter(s => s)
+            if (category) {
+                // 分类值是站点原文(繁体), 显示时换成简体
+                let simp = (s) => s.replace(/誌/g, "志").replace(/畫/g, "画")
+                    .replace(/漢/g, "汉").replace(/語/g, "语").replace(/單/g, "单")
+                    .replace(/雜/g, "杂").replace(/圖/g, "图").replace(/寫/g, "写")
+                    .replace(/真/g, "真")
+                tags["分类"] = category.split(/[/／]/)
+                    .map(s => simp(s.trim())).filter(s => s)
+            }
             let pageCount = labelValue("頁數")
-            if (pageCount) tags["頁數"] = [pageCount]
+            if (pageCount) tags["页数"] = [pageCount]
             let favCount = labelValue("收藏")
             if (favCount) tags["收藏"] = [favCount]
             let tagNames = []
@@ -580,7 +588,7 @@ class Wnacg extends ComicSource {
                 let name = this.stripTags(tm[1])
                 if (name && tagNames.indexOf(name) < 0) tagNames.push(name)
             }
-            if (tagNames.length > 0) tags["標籤"] = tagNames
+            if (tagNames.length > 0) tags["标签"] = tagNames
 
             let description = ""
             let descMatch = conn.match(/簡介[:：]([\s\S]*?)<\/p>/)
@@ -594,7 +602,7 @@ class Wnacg extends ComicSource {
             let timeMatch = html.match(/上傳於(\d{4}-\d{2}-\d{2})/)
             if (timeMatch) updateTime = timeMatch[1]
 
-            // 相似標籤推薦: ar_item 卡片
+            // 相似标签推薦: ar_item 卡片
             let recommend = []
             let recRe = /<a class="ar_item" href="\/photos-index-aid-(\d+)\.html"[^>]*>([\s\S]*?)<\/a>/g
             let rm
@@ -608,7 +616,7 @@ class Wnacg extends ComicSource {
                 }))
             }
 
-            // 合集: 有 #sr_pub 時章節是 a[data-chid], 需翻完目錄頁
+            // 合集: 有 #sr_pub 时章节是 a[data-chid], 需翻完目录页
             let chapters = undefined
             if (html.indexOf('id="sr_pub"') >= 0) {
                 chapters = new Map()
@@ -705,11 +713,11 @@ class Wnacg extends ComicSource {
                     }
                 }
             }
-            if (images.length === 0) throw "本章節暫無圖片"
+            if (images.length === 0) throw "本章节暂无图片"
             return { images: images }
         },
 
-        // 圖片 CDN 拒絕非瀏覽器 UA, 必須帶 UA + Referer; 圖片本身是明文
+        // 图片 CDN 拒绝非浏览器 UA, 必须带 UA + Referer; 图片本身是明文
         onImageLoad: (url, comicId, epId) => {
             return {
                 url: url,
@@ -778,7 +786,7 @@ class Wnacg extends ComicSource {
             if (data && data.ok) return "ok"
             let msg = (data && (data.msg || data.html)) || ""
             if (/登入|登錄|登录/.test(msg)) throw "Login expired"
-            throw this.stripTags(msg) || "發表評論失敗"
+            throw this.stripTags(msg) || "发表评论失败"
         },
 
         link: {
@@ -803,7 +811,7 @@ class Wnacg extends ComicSource {
 
     settings = {
         domain: {
-            title: "站點域名",
+            title: "站点域名",
             type: "select",
             options: Wnacg.MIRRORS.map(u => ({
                 value: u,
@@ -812,9 +820,9 @@ class Wnacg extends ComicSource {
             default: "https://www.wnacg.site",
         },
         pickDomain: {
-            title: "從發布頁切換域名 (wnacglink.com)",
+            title: "从发布页切換域名 (wnacglink.com)",
             type: "callback",
-            buttonText: "打開域名列表",
+            buttonText: "打开域名列表",
             callback: async () => {
                 let loadingId = UI.showLoading()
                 let domains = Wnacg.MIRRORS.slice()
@@ -828,8 +836,8 @@ class Wnacg extends ComicSource {
                             let match
                             while ((match = re.exec(res.body))) {
                                 let host = match[1].toLowerCase()
-                                // 只收發布頁列出的站點線路, 排除發布頁本身/
-                                // App 下載/Telegram/圖片 CDN 等無關域名
+                                // 只收发布页列出的站点线路, 排除发布页本身/
+                                // App 下载/Telegram/图片 CDN 等无关域名
                                 if (host.indexOf("wn") < 0) continue
                                 if (/wnacglink|wnimg|wnbbs/.test(host)) continue
                                 let url = "https://" + host
@@ -845,11 +853,11 @@ class Wnacg extends ComicSource {
                         }
                     }
                 } catch (e) {
-                    UI.showMessage("發布頁打不開, 先用內置域名")
+                    UI.showMessage("发布页打不开, 先用内置域名")
                 } finally {
                     UI.cancelLoading(loadingId)
                 }
-                let labels = ["跟隨上面的下拉框"].concat(
+                let labels = ["跟随上面的下拉框"].concat(
                     domains.map(d => d.replace(/^https?:\/\//, "")))
                 let current = this.normalizeUrl(this.loadData("picked_domain"))
                 let index = 0
@@ -857,7 +865,7 @@ class Wnacg extends ComicSource {
                     let at = domains.indexOf(current)
                     if (at >= 0) index = at + 1
                 }
-                let selected = await UI.showSelectDialog("選擇紳士漫畫域名", labels, index)
+                let selected = await UI.showSelectDialog("选擇绅士漫画域名", labels, index)
                 if (selected === null || selected === undefined) return
                 if (selected === 0) {
                     this.deleteData("picked_domain")
@@ -871,20 +879,20 @@ class Wnacg extends ComicSource {
                 this.deleteData("api_domain")
                 this.deleteData("api_override_for")
                 if (this.normalizeUrl(this.loadSetting("customDomain"))) {
-                    UI.showMessage(`已記住 ${chosen}, 但自定義域名不為空, 清空後才生效`)
+                    UI.showMessage(`已记住 ${chosen}, 但自定义域名不为空, 清空后才生效`)
                 } else {
                     UI.showMessage(`已切換到 ${chosen}`)
                 }
             },
         },
         customDomain: {
-            title: "自定義域名 (填寫後最優先, 留空忽略)",
+            title: "自定义域名 (填写后最優先, 留空忽略)",
             type: "input",
             validator: null,
             default: "",
         },
         ua: {
-            title: "User-Agent (留空用內置)",
+            title: "User-Agent (留空用内置)",
             type: "input",
             validator: null,
             default: "",
@@ -893,11 +901,11 @@ class Wnacg extends ComicSource {
 
     translation = {
         "zh_CN": {
-            "站點域名": "站点域名",
-            "從發布頁切換域名 (wnacglink.com)": "从发布页切换域名 (wnacglink.com)",
-            "打開域名列表": "打开域名列表",
-            "自定義域名 (填寫後最優先, 留空忽略)": "自定义域名 (填写后最优先, 留空忽略)",
-            "User-Agent (留空用內置)": "User-Agent (留空用内置)",
+            "站点域名": "站点域名",
+            "从发布页切換域名 (wnacglink.com)": "从发布页切换域名 (wnacglink.com)",
+            "打开域名列表": "打开域名列表",
+            "自定义域名 (填写后最優先, 留空忽略)": "自定义域名 (填写后最优先, 留空忽略)",
+            "User-Agent (留空用内置)": "User-Agent (留空用内置)",
         },
         "zh_TW": {},
         "en": {},
